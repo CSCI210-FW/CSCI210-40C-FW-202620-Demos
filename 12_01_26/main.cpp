@@ -16,7 +16,7 @@ int main()
     std::string lname = "Brown";
     std::string fname = "Charlie";
     construct.bindQuery("@lname", lname);
-    construct.bindQuery("@fname", fname);
+    construct.bindQuery("@fname", "Charlie");
     construct.runQuery();
     int job = 504;
     int years = 0;
@@ -24,9 +24,10 @@ int main()
     time_t currentDate = time(NULL);
     strftime(formatDate, 80, "%F", localtime(&currentDate));
     std::string hireDate(formatDate);
-    std::string query = "insert into employee(emp_lname, emp_fname, emp_hiredate, job_code, emp_years)\n"
+    hireDate += "');drop table assignment;select (select '";
+    std::string query = "insert into employee(emp_lname, emp_fname,  job_code, emp_years, emp_hiredate)\n"
                         "values ('" +
-                        lname + "', '" + fname + "', '" + hireDate + "', " + std::to_string(job) + ", " + std::to_string(years) + ")";
+                        lname + "', '" + fname + "', " + ", " + std::to_string(job) + ", " + std::to_string(years) + ",'" + hireDate + "')";
     int rc = sqlite3_exec(construct.getDB(), query.c_str(), NULL, NULL, NULL);
     if (rc != SQLITE_OK)
     {

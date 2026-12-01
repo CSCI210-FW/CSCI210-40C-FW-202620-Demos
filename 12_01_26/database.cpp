@@ -1,4 +1,5 @@
 #include "database.h"
+#include <iostream>
 
 Database::Database(std::string filename)
 {
@@ -71,6 +72,7 @@ void Database::runQuery()
         sqlite3_finalize(query);
         throw std::runtime_error("Error stepping query");
     }
+    std::cout << sqlite3_expanded_sql(query) << std::endl;
     sqlite3_finalize(query);
 }
 
