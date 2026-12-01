@@ -7,6 +7,7 @@
 
 void resetStream();
 void viewAssignmentsByProject(Database &db);
+void selectEmployees(sqlite3 *db);
 
 int main()
 {
@@ -24,16 +25,17 @@ int main()
     time_t currentDate = time(NULL);
     strftime(formatDate, 80, "%F", localtime(&currentDate));
     std::string hireDate(formatDate);
-    hireDate += "');drop table assignment;select (select '";
+    // hireDate += "');drop table assignment;select (select '";
     std::string query = "insert into employee(emp_lname, emp_fname,  job_code, emp_years, emp_hiredate)\n"
                         "values ('" +
-                        lname + "', '" + fname + "', " + ", " + std::to_string(job) + ", " + std::to_string(years) + ",'" + hireDate + "')";
+                        lname + "', '" + fname + "', " + std::to_string(job) + ", " + std::to_string(years) + ",'" + hireDate + "')";
     int rc = sqlite3_exec(construct.getDB(), query.c_str(), NULL, NULL, NULL);
     if (rc != SQLITE_OK)
     {
         std::cout << "There was an error with adding charlie brown: " << sqlite3_errmsg(construct.getDB()) << std::endl;
         std::cout << query << std::endl;
     }
+    selectEmployees(construct.getDB());
 
     return 0;
 }
@@ -139,4 +141,23 @@ void viewAssignmentsByProject(Database &db)
     */
 
     sqlite3_finalize(result);
+}
+
+void selectEmployees(sqlite3 *db)
+{
+    std::string query = "select * from employee";
+    sqlite3_stmt *result;
+    int rc = sqlite3_prepare_v2(db, query.c_str(), -1, &result, NULL);
+    int columnCount = sqlite3_column_count(result);
+    for (rc = sqlite3_step(result); rc == SQLITE_ROW; rc = sqlite3_step(result))
+    {
+        for (int i = 0; i < columnCount; i++)
+        {
+            if (sqlite3_column_type(result, i) != SQLITE_NULL)
+                std::cout << std::setw(20) << sqlite3_column_text(result, i);
+            else
+                std::cout << std::setw(20) << " ";
+        }
+        std::cout << std::endl;
+    }
 }
