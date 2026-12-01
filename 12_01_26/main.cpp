@@ -12,8 +12,12 @@ int main()
 {
     Database construct("ConstructCo.db");
     viewAssignmentsByProject(construct);
+    construct.startQuery("delete from employee where emp_lname = @lname and emp_fname = @fname");
     std::string lname = "Brown";
     std::string fname = "Charlie";
+    construct.bindQuery("@lname", lname);
+    construct.bindQuery("@fname", fname);
+    construct.runQuery();
     int job = 504;
     int years = 0;
     char formatDate[80];
