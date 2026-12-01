@@ -12,6 +12,23 @@ int main()
 {
     Database construct("ConstructCo.db");
     viewAssignmentsByProject(construct);
+    std::string lname = "Brown";
+    std::string fname = "Charlie";
+    int job = 504;
+    int years = 0;
+    char formatDate[80];
+    time_t currentDate = time(NULL);
+    strftime(formatDate, 80, "%F", localtime(&currentDate));
+    std::string hireDate(formatDate);
+    std::string query = "insert into employee(emp_lname, emp_fname, emp_hiredate, job_code, emp_years)\n"
+                        "values ('" +
+                        lname + "', '" + fname + "', '" + hireDate + "', " + std::to_string(job) + ", " + std::to_string(years) + ")";
+    int rc = sqlite3_exec(construct.getDB(), query.c_str(), NULL, NULL, NULL);
+    if (rc != SQLITE_OK)
+    {
+        std::cout << "There was an error with adding charlie brown: " << sqlite3_errmsg(construct.getDB()) << std::endl;
+        std::cout << query << std::endl;
+    }
 
     return 0;
 }
@@ -81,4 +98,40 @@ void viewAssignmentsByProject(Database &db)
         sqlite3_finalize(result);
         return;
     }
+    rc = sqlite3_bind_int(result, sqlite3_bind_parameter_index(result, "@proj_num"), proj_num);
+    if (rc != SQLITE_OK)
+    {
+        std::cout << "There was an error with the bind assignment query: " << sqlite3_errmsg(db.getDB()) << std::endl;
+        std::cout << sqlite3_expanded_sql(result) << std::endl;
+        sqlite3_finalize(result);
+        return;
+    }
+    int columnCount = sqlite3_column_count(result);
+    std::cout << std::left;
+    for (int i = 0; i < columnCount; i++)
+    {
+        std::cout << std::setw(20) << sqlite3_column_name(result, i);
+    }
+    std::cout << std::endl;
+    for (rc = sqlite3_step(result); rc == SQLITE_ROW; rc = sqlite3_step(result))
+    {
+        for (int i = 0; i < columnCount; i++)
+        {
+            std::cout << std::setw(20) << sqlite3_column_text(result, i);
+        }
+        std::cout << std::endl;
+    }
+    /*
+    while(sqlite3_step(result) == SQLITE_ROW)
+
+    do
+    {
+    rc = sqlite3_step(result)
+    if(rc == SQLITE_DONE)
+    //row processing
+
+    } while(rc == SQLITE_ROW)
+    */
+
+    sqlite3_finalize(result);
 }
