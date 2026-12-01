@@ -1,11 +1,84 @@
 #include <iostream>
 #include <sqlite3.h>
 #include <string>
+#include <limits>
+#include <iomanip>
 #include "database.h"
+
+void resetStream();
+void viewAssignmentsByProject(Database &db);
 
 int main()
 {
     Database construct("ConstructCo.db");
+    viewAssignmentsByProject(construct);
 
     return 0;
+}
+void resetStream()
+{
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+}
+
+void viewAssignmentsByProject(Database &db)
+{
+    std::string query = "select proj_num, proj_name from ";
+    query += "project";
+    sqlite3_stmt *result;
+    int rc = sqlite3_prepare_v2(db.getDB(), query.c_str(), -1, &result, NULL);
+    if (rc != SQLITE_OK)
+    {
+        sqlite3_finalize(result);
+        std::cout << "There was an error with the project query: " << sqlite3_errmsg(db.getDB()) << std::endl;
+        std::cout << query << std::endl;
+        return;
+    }
+    int i = 1;
+    int choice;
+    std::cout << "Please choose a project: " << std::endl;
+    rc = sqlite3_step(result);
+    while (rc == SQLITE_ROW)
+    {
+        // row processing
+        std::cout << i << ". " << sqlite3_column_text(result, 0); // 0 is the first column from the query
+        std::cout << " - " << sqlite3_column_text(result, 1) << std::endl;
+        i++;
+        rc = sqlite3_step(result);
+    }
+    std::cin >> choice;
+    while (!std::cin || choice < 1 || choice > i)
+    {
+        if (!std::cin) // input failure
+        {
+            resetStream();
+        }
+        std::cout << "That is not a valid choice! Try again! Please enter a number 1 - " << i - 1 << std::endl;
+        std::cin >> choice;
+    }
+    sqlite3_reset(result);
+    for (int j = 0; j < choice; j++)
+    {
+        sqlite3_step(result);
+    }
+    int proj_num = sqlite3_column_int(result, 0);
+    sqlite3_finalize(result);
+    query = "select assign_num as 'Assignment Num', assign_date as 'Date', "
+            "proj_name as 'Project Name', emp_fname || ' ' || emp_lname as 'Employee',\n"
+            "job_description as 'Job', assign_chg_hr as 'Charge/Hour', "
+            "assign_hours as 'Hours', assign_charge as 'Total Charge'\n"
+            "from assignment\n"
+            "join employee on assignment.emp_num = employee.emp_num\n"
+            "join job on assignment.assign_job = job.job_code\n"
+            "join project on assignment.proj_num= project.proj_num\n"
+            "where assignment.proj_num = @proj_num";
+    rc = sqlite3_prepare_v2(db.getDB(), query.c_str(), -1, &result, NULL);
+    if (rc != SQLITE_OK)
+    {
+        std::cout << "There was an error with the assignment query: " << sqlite3_errmsg(db.getDB()) << std::endl
+                  << std::endl;
+        std::cout << query << std::endl;
+        sqlite3_finalize(result);
+        return;
+    }
 }

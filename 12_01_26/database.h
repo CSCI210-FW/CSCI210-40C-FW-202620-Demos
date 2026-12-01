@@ -9,6 +9,7 @@ class Database
 {
 public:
     Database(std::string filename);
+    sqlite3 *getDB() const;
     ~Database();
 
 private:

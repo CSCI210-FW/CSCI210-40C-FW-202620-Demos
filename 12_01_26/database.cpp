@@ -10,6 +10,11 @@ Database::Database(std::string filename)
     }
 }
 
+sqlite3 *Database::getDB() const
+{
+    return db;
+}
+
 Database::~Database()
 {
     sqlite3_close(db);
