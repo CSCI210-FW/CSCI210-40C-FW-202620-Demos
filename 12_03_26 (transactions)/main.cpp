@@ -42,13 +42,13 @@ void resetStream()
 
 /*
     steps for making a sale
-    todo create an invoice
+   // todo create an invoice
        // todo pick a customer
-        todo add a new customer
+     //   todo add a new customer
         //todo create an invoice record
         //todo create line records for each product purchased
-    todo reduce quantity on hand for each product
-    todo update customer balance
+    //todo reduce quantity on hand for each product
+    //todo update customer balance
 */
 void makeSale(Database &db)
 {
